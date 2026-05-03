@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Café Manana — Anna Nagar, Chennai</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  :root {
+    --cream: #F5F0E8;
+    --dark: #1A1410;
+    --espresso: #2C1A0E;
+    --gold: #C8A96E;
+    --warm-white: #FAF7F2;
+    --muted: #8B7D6E;
+    --accent: #D4845A;
+    --green: #3D5A3E;
+  }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+ 
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor.expand { width: 40px; height: 40px; background: rgba(200,169,110,0.3); }
+ 
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(26,20,16,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,169,110,0.15);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--gold); letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: rgba(245,240,232,0.7); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+    transition: color 0.3s;
+    font-weight: 500;
+  }
+  .nav-links a:hover { color: var(--gold); }
+ 
+  /* Hero */
+  #hero {
+    height: 100vh; position: relative;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    overflow: hidden;
+    background: var(--dark);
+  }
+ 
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 60%, rgba(200,169,110,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(212,132,90,0.05) 0%, transparent 50%);
+  }
+ 
+  .grain {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+ 
+  .hero-tag {
+    font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+    font-weight: 500;
+  }
+ 
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight: 900; line-height: 0.9;
+    text-align: center;
+    opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--gold);
+    display: block;
+  }
+ 
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-style: italic;
+    color: var(--muted); margin-top: 1.5rem;
+    text-align: center; letter-spacing: 0.05em;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+ 
+  .hero-ctas {
+    display: flex; gap: 1rem; margin-top: 3rem;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+    flex-wrap: wrap; justify-content: center;
+  }
+ 
+  .btn-primary {
+    padding: 0.9rem 2.2rem;
+    background: var(--gold); color: var(--dark);
+    font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 500; border: none; cursor: none;
+    text-decoration: none; display: inline-block;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .btn-primary:hover { background: #D4B87A; transform: translateY(-2px); }
+ 
+  .btn-outline {
+    padding: 0.9rem 2.2rem;
+    background: transparent; color: var(--cream);
+    font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 500; border: 1px solid rgba(245,240,232,0.3); cursor: none;
+    text-decoration: none; display: inline-block;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+ 
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 1.8s ease-in-out infinite;
+  }
+ 
+  .hero-rating {
+    position: absolute; right: 3rem; top: 50%; transform: translateY(-50%);
+    text-align: center;
+    opacity: 0; animation: fadeIn 1s 1.4s forwards;
+  }
+  .hero-rating .stars { color: var(--gold); font-size: 1rem; letter-spacing: 2px; }
+  .hero-rating .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900; color: var(--gold); display: block;
+  }
+  .hero-rating .count { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
+ 
+  .hero-hours {
+    position: absolute; left: 3rem; top: 50%; transform: translateY(-50%);
+    opacity: 0; animation: fadeIn 1s 1.4s forwards;
+  }
+  .hero-hours .label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+  .hero-hours .time { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--cream); }
+  .hero-hours .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #4CAF50; margin-right: 6px; vertical-align: middle; animation: blink 2s infinite; }
+ 
+  /* Sections */
+  section { padding: 6rem 0; }
+ 
+  .section-inner { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+ 
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem; font-weight: 500;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700; line-height: 1.1;
+  }
+ 
+  /* About */
+  #about { background: var(--warm-white); color: var(--dark); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+    margin-top: 4rem;
+  }
+  .about-text p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; line-height: 1.9; color: #3A2E22;
+    margin-bottom: 1.5rem;
+  }
+  .about-text .section-title { color: var(--dark); }
+  .about-text .section-label { color: var(--accent); }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    margin-top: 3rem;
+  }
+  .stat { border-left: 2px solid var(--gold); padding-left: 1.2rem; }
+  .stat .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900; color: var(--espresso);
+  }
+  .stat .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-top: 0.3rem; }
+ 
+  .about-visual {
+    position: relative;
+    background: var(--espresso);
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-visual-inner {
+    text-align: center; padding: 3rem;
+    position: relative; z-index: 2;
+  }
+  .about-visual-inner .big-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900; color: var(--gold); line-height: 1;
+    font-style: italic;
+  }
+  .about-visual-inner .desc {
+    font-size: 0.9rem; color: rgba(200,169,110,0.6); margin-top: 1rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .about-visual::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(200,169,110,0.12) 0%, transparent 70%);
+  }
+  .about-visual .deco-ring {
+    position: absolute; width: 300px; height: 300px;
+    border: 1px solid rgba(200,169,110,0.2); border-radius: 50%;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .about-visual .deco-ring:nth-child(2) { width: 200px; height: 200px; }
+ 
+  /* Menu */
+  #menu { background: var(--dark); }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5px;
+    margin-top: 3rem;
+    border: 1px solid rgba(200,169,110,0.1);
+  }
+  .menu-item {
+    padding: 2rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(200,169,110,0.08);
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .menu-item:hover { background: rgba(200,169,110,0.05); }
+  .menu-item .badge {
+    display: inline-block;
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(200,169,110,0.4);
+    padding: 2px 8px; margin-bottom: 1rem;
+  }
+  .menu-item h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-weight: 700; color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  .menu-item p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .menu-item .price {
+    margin-top: 1rem; font-size: 0.8rem; color: var(--gold);
+    letter-spacing: 0.1em; font-weight: 500;
+  }
+  .menu-item .deco-num {
+    position: absolute; right: 1.5rem; bottom: 1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900;
+    color: rgba(200,169,110,0.04); line-height: 1;
+    pointer-events: none;
+  }
+ 
+  /* Ambience / Reviews */
+  #ambience { background: #120E0A; }
+  .reviews-track {
+    display: flex; gap: 2rem;
+    margin-top: 3rem;
+    overflow-x: auto; padding-bottom: 1rem;
+    scrollbar-width: none;
+  }
+  .reviews-track::-webkit-scrollbar { display: none; }
+  .review-card {
+    flex: 0 0 320px;
+    padding: 2rem;
+    border: 1px solid rgba(200,169,110,0.12);
+    background: rgba(255,255,255,0.02);
+    position: relative;
+  }
+  .review-card .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; color: rgba(200,169,110,0.15);
+    line-height: 0.5; margin-bottom: 1rem;
+    display: block;
+  }
+  .review-card p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; line-height: 1.7; color: rgba(245,240,232,0.8);
+    font-style: italic;
+    margin-bottom: 1.5rem;
+  }
+  .review-meta { display: flex; justify-content: space-between; align-items: center; }
+  .reviewer { font-size: 0.8rem; color: var(--muted); }
+  .reviewer strong { color: var(--cream); font-weight: 500; display: block; margin-bottom: 2px; }
+  .review-stars { color: var(--gold); font-size: 0.8rem; }
+ 
+  /* Ambience highlights */
+  .ambience-highlights {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 3rem;
+  }
+  .highlight-pill {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid rgba(200,169,110,0.25);
+    font-size: 0.8rem; letter-spacing: 0.1em;
+    color: var(--cream); font-weight: 400;
+    transition: all 0.3s; cursor: default;
+  }
+  .highlight-pill:hover { background: rgba(200,169,110,0.08); border-color: var(--gold); color: var(--gold); }
+ 
+  /* Order / Apps */
+  #order { background: var(--warm-white); color: var(--dark); }
+  .order-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+  .order-card {
+    padding: 2.5rem; text-align: center;
+    border: 1px solid rgba(26,20,16,0.1);
+    background: white; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: none; text-decoration: none; color: inherit;
+    display: block;
+  }
+  .order-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+  .order-card .app-logo {
+    width: 60px; height: 60px; border-radius: 12px;
+    margin: 0 auto 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; font-weight: 900; letter-spacing: -2px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .swiggy-logo { background: #FC8019; color: white; }
+  .zomato-logo { background: #E23744; color: white; }
+  .maps-logo { background: #4285F4; color: white; }
+  .order-card h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.75rem; }
+  .order-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .order-card .cta-text {
+    margin-top: 1.5rem; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 500;
+  }
+  .swiggy-card .cta-text { color: #FC8019; }
+  .zomato-card .cta-text { color: #E23744; }
+  .maps-card .cta-text { color: #4285F4; }
+  .order-card .arrow { display: inline-block; margin-left: 4px; transition: transform 0.2s; }
+  .order-card:hover .arrow { transform: translateX(4px); }
+ 
+  /* Location */
+  #location { background: var(--dark); }
+  .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+  .location-info .addr {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; color: rgba(245,240,232,0.7); line-height: 1.8;
+    margin: 1.5rem 0;
+  }
+  .info-row { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.2rem; }
+  .info-icon { color: var(--gold); font-size: 1rem; margin-top: 2px; flex-shrink: 0; }
+  .info-text { font-size: 0.9rem; color: rgba(245,240,232,0.7); line-height: 1.6; }
+  .info-text strong { color: var(--cream); display: block; }
+ 
+  .map-embed {
+    aspect-ratio: 4/3; background: rgba(200,169,110,0.05);
+    border: 1px solid rgba(200,169,110,0.1);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .map-embed iframe {
+    width: 100%; height: 100%; border: none;
+    filter: grayscale(40%) sepia(20%);
+  }
+ 
+  /* Footer */
+  footer {
+    background: #0D0A07;
+    padding: 4rem 3rem 2rem;
+    border-top: 1px solid rgba(200,169,110,0.1);
+  }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; margin-bottom: 3rem; }
+  .footer-brand h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--gold); font-style: italic;
+  }
+  .footer-brand p { margin-top: 1rem; font-size: 0.9rem; color: var(--muted); line-height: 1.7; max-width: 280px; }
+  .footer-col h4 { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; }
+  .footer-col a { display: block; font-size: 0.9rem; color: var(--muted); text-decoration: none; margin-bottom: 0.75rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom { border-top: 1px solid rgba(200,169,110,0.08); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 0.8rem; color: rgba(139,125,110,0.5); }
+ 
+  /* Film strip decoration */
+  .film-strip {
+    display: flex; overflow: hidden;
+    border-top: 1px solid rgba(200,169,110,0.1);
+    border-bottom: 1px solid rgba(200,169,110,0.1);
+    padding: 1rem 0; gap: 0;
+    background: #0D0A07;
+    position: relative;
+  }
+  .film-track {
+    display: flex; gap: 3rem;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .film-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-style: italic;
+    color: rgba(200,169,110,0.3); letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+  .film-dot { color: var(--gold); margin: 0 0.5rem; font-style: normal; }
+ 
+  /* Keyframes */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+ 
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+ 
+  /* ── Photo Reveal ── */
+  .menu-item {
+    cursor: pointer;
+  }
+  .menu-item .tap-hint {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(200,169,110,0.45); margin-top: 0.75rem;
+    transition: color 0.3s;
+  }
+  .menu-item:hover .tap-hint { color: var(--gold); }
+  .menu-item .tap-hint svg { width: 11px; height: 11px; fill: currentColor; transition: transform 0.3s; }
+  .menu-item.open .tap-hint svg { transform: rotate(180deg); }
+  .menu-item.open .tap-hint { color: var(--gold); }
+
+  .menu-photo-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.55s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+    background: rgba(200,169,110,0.04);
+    border: 0px solid rgba(200,169,110,0.15);
+  }
+  .menu-photo-panel.open {
+    grid-template-rows: 1fr;
+    border-width: 1px;
+  }
+  .menu-photo-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .menu-photo-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 2.5rem;
+    gap: 3rem;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.4s 0.15s ease, transform 0.4s 0.15s ease;
+  }
+  .menu-photo-content.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .menu-photo-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+    border: 1px solid rgba(200,169,110,0.15);
+    filter: brightness(0.95) contrast(1.05) saturate(1.1);
+  }
+  .menu-photo-text h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 0.75rem; line-height: 1.2;
+  }
+  .menu-photo-text p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; color: rgba(245,240,232,0.7); line-height: 1.8;
+    font-style: italic;
+  }
+  .menu-photo-text .photo-badge {
+    display: inline-block;
+    font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(200,169,110,0.4);
+    padding: 3px 10px; margin-bottom: 1rem;
+  }
+  .menu-photo-close {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 1.5rem; font-size: 0.7rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--muted);
+    background: none; border: none; cursor: pointer;
+    padding: 0; transition: color 0.3s;
+  }
+  .menu-photo-close:hover { color: var(--gold); }
+
+  @media (max-width: 768px) {
+    .menu-photo-content { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.5rem; }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-rating, .hero-hours { display: none; }
+    .section-inner { padding: 0 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .order-grid { grid-template-columns: 1fr; }
+    .location-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+ 
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Café Manana</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#ambience">Ambience</a></li>
+    <li><a href="#order">Order</a></li>
+    <li><a href="#location">Visit</a></li>
+  </ul>
+</nav>
+ 
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="grain"></div>
+ 
+  <div class="hero-hours">
+    <div class="label">Status</div>
+    <div class="time"><span class="dot"></span>Open Now</div>
+    <div class="time" style="font-size:0.8rem;color:var(--muted);margin-top:0.3rem;">Closes 2 AM</div>
+  </div>
+ 
+  <div style="text-align:center;position:relative;z-index:2;">
+    <p class="hero-tag">Anna Nagar East · Chennai</p>
+    <h1 class="hero-title">
+      Café<br><em>Manana</em>
+    </h1>
+    <p class="hero-sub">Where every moment is worth celebrating</p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#order" class="btn-outline">Order Online</a>
+    </div>
+  </div>
+ 
+  <div class="hero-rating">
+    <span class="num">4.5</span>
+    <div class="stars">★★★★★</div>
+    <div class="count">1,356 Google Reviews</div>
+  </div>
+ 
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+ 
+<!-- Film Strip -->
+<div class="film-strip">
+  <div class="film-track">
+    <span class="film-item">Wood Fire Pizza <span class="film-dot">✦</span></span>
+    <span class="film-item">Classic Tiramisu <span class="film-dot">✦</span></span>
+    <span class="film-item">Cauli Bombs <span class="film-dot">✦</span></span>
+    <span class="film-item">Milo Gelato <span class="film-dot">✦</span></span>
+    <span class="film-item">Bone Dry Cappuccino <span class="film-dot">✦</span></span>
+    <span class="film-item">Pesto Pasta <span class="film-dot">✦</span></span>
+    <span class="film-item">Vanilla Bean Panna Cotta <span class="film-dot">✦</span></span>
+    <span class="film-item">Smash Chicken French Toast <span class="film-dot">✦</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="film-item">Wood Fire Pizza <span class="film-dot">✦</span></span>
+    <span class="film-item">Classic Tiramisu <span class="film-dot">✦</span></span>
+    <span class="film-item">Cauli Bombs <span class="film-dot">✦</span></span>
+    <span class="film-item">Milo Gelato <span class="film-dot">✦</span></span>
+    <span class="film-item">Bone Dry Cappuccino <span class="film-dot">✦</span></span>
+    <span class="film-item">Pesto Pasta <span class="film-dot">✦</span></span>
+    <span class="film-item">Vanilla Bean Panna Cotta <span class="film-dot">✦</span></span>
+    <span class="film-item">Smash Chicken French Toast <span class="film-dot">✦</span></span>
+  </div>
+</div>
+ 
+<!-- About -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p class="section-label">Our Story</p>
+        <h2 class="section-title">More than coffee.<br>It's a state of mind.</h2>
+        <p style="margin-top:2rem;">Manana — it means tomorrow. But at Café Manana, we believe the best time is always right now. Tucked in the heart of Anna Nagar East, we're the city's favourite spot to slow down, savour, and simply be.</p>
+        <p>From our wood-fired pizzas and alcohol-free tiramisus to our artisan gelatos and specialty brews — every dish is crafted with intention and love.</p>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="num">4.5★</div>
+            <div class="label">Google Rating</div>
+          </div>
+          <div class="stat">
+            <div class="num">1.4K+</div>
+            <div class="label">Reviews</div>
+          </div>
+          <div class="stat">
+            <div class="num">2 AM</div>
+            <div class="label">Weekends Close</div>
+          </div>
+          <div class="stat">
+            <div class="num">₹800</div>
+            <div class="label">For Two (Avg)</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal">
+        <div class="deco-ring"></div>
+        <div class="deco-ring"></div>
+        <div class="about-visual-inner">
+          <div class="big-text">"A vibe<br>like no<br>other"</div>
+          <div class="desc">Anna Nagar East · Since 2022</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- Menu -->
+<section id="menu">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">What We Serve</p>
+      <h2 class="section-title" style="color:var(--cream);">Fan favourites<br>& signature dishes</h2>
+    </div>
+    <div class="menu-grid" id="menuGrid">
+
+      <!-- 01 Cauliflower Croquet -->
+      <div class="menu-item reveal" data-item="cauli">
+        <span class="badge">⭐ Popular</span>
+        <h3>Cauliflower Croquet</h3>
+        <p>Crisp, golden cauli bites — the dish everyone comes back for.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">01</div>
+      </div>
+
+      <!-- 02 Pepperoni Pizza -->
+      <div class="menu-item reveal" data-item="pizza">
+        <span class="badge">⭐ Popular</span>
+        <h3>Pepperoni Pizza</h3>
+        <p>Wood-fired, perfectly charred crust with a generous pepperoni crown.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">02</div>
+      </div>
+
+      <!-- 03 Smash Chicken French Toast -->
+      <div class="menu-item reveal" data-item="toast">
+        <span class="badge">⭐ Popular</span>
+        <h3>Smash Chicken French Toast</h3>
+        <p>A bold twist on a classic — smashed chicken meets eggy, golden toast.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">03</div>
+      </div>
+
+      <!-- Photo panel row A (after item 3) -->
+      <div class="menu-photo-panel" id="panel-row-a">
+        <div class="menu-photo-inner">
+          <div class="menu-photo-content" id="panel-content-a">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 Tiramisu -->
+      <div class="menu-item reveal" data-item="tiramisu">
+        <span class="badge">Signature</span>
+        <h3>Classic Tiramisu</h3>
+        <p>Alcohol-free and glorious. Perfect cream levels every single time.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">04</div>
+      </div>
+
+      <!-- 05 Hot Honey Chicken Skewers -->
+      <div class="menu-item reveal" data-item="skewers">
+        <span class="badge">⭐ Popular</span>
+        <h3>Hot Honey Chicken Skewers</h3>
+        <p>Sweet heat on a stick. The kind of dish that disappears instantly.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">05</div>
+      </div>
+
+      <!-- 06 Milo Gelato -->
+      <div class="menu-item reveal" data-item="gelato">
+        <span class="badge">Gelato Bar</span>
+        <h3>Milo Gelato</h3>
+        <p>Creamy, dreamy, and deeply nostalgic. A scoop of pure happiness.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">06</div>
+      </div>
+
+      <!-- Photo panel row B (after item 6) -->
+      <div class="menu-photo-panel" id="panel-row-b">
+        <div class="menu-photo-inner">
+          <div class="menu-photo-content" id="panel-content-b">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 07 Bone Dry Cappuccino -->
+      <div class="menu-item reveal" data-item="cappuccino">
+        <span class="badge">Brews</span>
+        <h3>Bone Dry Cappuccino</h3>
+        <p>Maximum foam, minimum milk — for the coffee purist in you.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">07</div>
+      </div>
+
+      <!-- 08 Pesto Pasta -->
+      <div class="menu-item reveal" data-item="pasta">
+        <span class="badge">Pasta</span>
+        <h3>Pesto Pasta</h3>
+        <p>Perfectly creamy pesto, tossed with al dente pasta. Simple. Sublime.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">08</div>
+      </div>
+
+      <!-- 09 Vanilla Bean Panna Cotta -->
+      <div class="menu-item reveal" data-item="pannacotta">
+        <span class="badge">Dessert</span>
+        <h3>Vanilla Bean Panna Cotta</h3>
+        <p>Silky, delicate, and subtly fragrant — the understated star of our menu.</p>
+        <div class="tap-hint"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg> See the dish</div>
+        <div class="deco-num">09</div>
+      </div>
+
+      <!-- Photo panel row C (after item 9) -->
+      <div class="menu-photo-panel" id="panel-row-c">
+        <div class="menu-photo-inner">
+          <div class="menu-photo-content" id="panel-content-c">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+ 
+<!-- Ambience -->
+<section id="ambience">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">The Atmosphere</p>
+      <h2 class="section-title" style="color:var(--cream);">What guests say<br>about the vibe</h2>
+    </div>
+ 
+    <div class="reviews-track">
+      <div class="review-card reveal">
+        <span class="quote-mark">"</span>
+        <p>I want to come everyday and work here. Beautiful vibes, great coffee, and the kind of calm you can't find everywhere.</p>
+        <div class="review-meta">
+          <div class="reviewer"><strong>Seelan A.</strong>Google Review · 4 weeks ago</div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <span class="quote-mark">"</span>
+        <p>Perfect cafe — loved the alcohol-free tiramisu, the wood fire pizza was divine, and pasta had a perfect cream level. Will be back!</p>
+        <div class="review-meta">
+          <div class="reviewer"><strong>Café Manana</strong>Google Review · 1 year ago</div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <span class="quote-mark">"</span>
+        <p>Diners love the delicious and unique food — especially the pizzas, Cauli Bombs, and Smash Chicken French Toast. The ambience is pleasant and the environment is clean.</p>
+        <div class="review-meta">
+          <div class="reviewer"><strong>AI Review Summary</strong>1,356 Google Reviews</div>
+          <div class="review-stars">★★★★½</div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <span class="quote-mark">"</span>
+        <p>The staff are exceptionally friendly and accommodating. They go above and beyond with recommendations — you'll always leave satisfied.</p>
+        <div class="review-meta">
+          <div class="reviewer"><strong>Meghala M.</strong>Google Review · 11 months ago</div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="review-card reveal">
+        <span class="quote-mark">"</span>
+        <p>The Chipotle Chicken Burger — a big, filling burger served with fries. It hits different. Paired with an iced latte, it's peak Chennai café life.</p>
+        <div class="review-meta">
+          <div class="reviewer"><strong>Vinoth CJ</strong>Google Review · 6 months ago</div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="ambience-highlights reveal" style="margin-top:3rem;">
+      <p style="font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;width:100%;">What's here</p>
+      <div class="highlight-pill">Outdoor Seating</div>
+      <div class="highlight-pill">Wood Fire Pizza</div>
+      <div class="highlight-pill">Gelato Bar</div>
+      <div class="highlight-pill">Specialty Coffee</div>
+      <div class="highlight-pill">Late Night</div>
+      <div class="highlight-pill">Work-Friendly</div>
+      <div class="highlight-pill">Fried Chicken</div>
+      <div class="highlight-pill">French Toast</div>
+      <div class="highlight-pill">Clean & Cozy</div>
+      <div class="highlight-pill">Friendly Staff</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- Order Online -->
+<section id="order">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label" style="color:var(--accent);">Order & Visit</p>
+      <h2 class="section-title" style="color:var(--dark);">Get your fix,<br>your way.</h2>
+    </div>
+    <div class="order-grid">
+      <!-- Swiggy -->
+      <a href="https://www.swiggy.com/city/chennai/cafe-manana-annanagar-rest1071558" target="_blank" rel="noopener" class="order-card swiggy-card reveal">
+        <div class="app-logo swiggy-logo">S</div>
+        <h3>Swiggy</h3>
+        <p>Order from our full menu on Swiggy and get it delivered hot to your door.</p>
+        <p style="margin-top:0.5rem;font-size:0.8rem;color:var(--muted);">Fast delivery · Exclusive offers available</p>
+        <div class="cta-text">Order on Swiggy <span class="arrow">→</span></div>
+      </a>
+      <a href="https://www.zomato.com/chennai/cafe-manana-anna-nagar-east" target="_blank" rel="noopener" class="order-card zomato-card reveal">
+        <div class="app-logo zomato-logo">Z</div>
+        <h3>Zomato</h3>
+        <p>Browse the full menu and order online through Zomato. Rated 3.9 by 163 diners.</p>
+        <p style="margin-top:0.5rem;font-size:0.8rem;color:var(--muted);">₹800 for two · Exclusive offers available</p>
+        <div class="cta-text">Order on Zomato <span class="arrow">→</span></div>
+      </a>
+      <!-- Maps -->
+      <a href="https://maps.google.com/?q=Café+Manana,38,21st+St,L+Block,Annanagar+East,Chennai,Tamil+Nadu+600102" target="_blank" rel="noopener" class="order-card maps-card reveal">
+        <div class="app-logo maps-logo">
+          <svg width="28" height="28" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4C16.268 4 10 10.268 10 18C10 28.5 24 44 24 44C24 44 38 28.5 38 18C38 10.268 31.732 4 24 4Z" fill="white"/>
+            <circle cx="24" cy="18" r="6" fill="#4285F4"/>
+          </svg>
+        </div>
+        <h3>Google Maps</h3>
+        <p>Get directions to our café in Anna Nagar East. Typically 45 min to 2 hr stay.</p>
+        <p style="margin-top:0.5rem;font-size:0.8rem;color:var(--muted);">38, 21st St, L Block · Open till 2 AM</p>
+        <div class="cta-text">Get Directions <span class="arrow">→</span></div>
+      </a>
+    </div>
+    <p class="reveal" style="margin-top:2rem;font-size:0.8rem;color:var(--muted);text-align:center;">
+      Or call us directly: <a href="tel:+917305054611" style="color:var(--accent);text-decoration:none;font-weight:500;">+91 73050 54611</a>
+    </p>
+  </div>
+</section>
+ 
+<!-- Location -->
+<section id="location">
+  <div class="section-inner">
+    <div class="location-grid">
+      <div class="location-info reveal">
+        <p class="section-label">Find Us</p>
+        <h2 class="section-title">Come say hello.<br>We'll brew something.</h2>
+        <p class="addr">38, 21st Street, L Block,<br>Annanagar East, Chennai,<br>Tamil Nadu — 600102</p>
+        <div class="info-row">
+          <div class="info-icon">📞</div>
+          <div class="info-text"><strong>Phone</strong>+91 73050 54611</div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon">🕐</div>
+          <div class="info-text">
+            <strong>Hours</strong>
+            Mon – Thu: 11 AM – 11 PM<br>
+            Fri – Sun: 11 AM – 2 AM
+          </div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon">💳</div>
+          <div class="info-text"><strong>Price</strong>₹800 for two (approx.)</div>
+        </div>
+        <a href="https://maps.google.com/?q=Café+Manana,38,21st+St,L+Block,Annanagar+East,Chennai,Tamil+Nadu+600102" target="_blank" class="btn-primary" style="display:inline-block;margin-top:2rem;cursor:none;">
+          Open in Google Maps →
+        </a>
+      </div>
+      <div class="map-embed reveal">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.053934559697!2d80.2095!3d13.0909!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a526475c8e7c559%3A0x8e8e9f81c33f7c28!2sCaf%C3%A9%20Manana!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          title="Café Manana on Google Maps">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h2>Café Manana</h2>
+        <p>Celebrating the everyday, one perfectly crafted dish at a time. Anna Nagar's favourite neighbourhood café.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="#about">About</a>
+        <a href="#menu">Menu</a>
+        <a href="#ambience">Ambience</a>
+        <a href="#order">Order Online</a>
+        <a href="#location">Visit Us</a>
+      </div>
+      <div class="footer-col">
+        <h4>Order Online</h4>
+        <a href="https://www.swiggy.com/restaurants/cafe-manana" target="_blank">Swiggy</a>
+        <a href="https://www.zomato.com/chennai/cafe-manana-anna-nagar-east" target="_blank">Zomato</a>
+        <a href="https://www.instagram.com/cafemanana.in" target="_blank">Instagram</a>
+        <a href="tel:+917305054611">Call: 73050 54611</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Café Manana · Anna Nagar East, Chennai</p>
+      <p style="color:rgba(139,125,110,0.4);">Crafted with ☕ in Chennai</p>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .order-card, .menu-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // Navbar scroll
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => io.observe(r));
+
+  // Stagger children in grids
+  document.querySelectorAll('.order-grid, .reviews-track').forEach(grid => {
+    grid.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = (i * 0.08) + 's';
+    });
+  });
+
+  // ── Photo Reveal ──
+  // ── Photo data — Unsplash direct links (no hotlink blocking) ──
+  const dishes = {
+    cauli: {
+      name: 'Cauliflower Croquet',
+      badge: '⭐ Popular',
+      desc: 'Golden on the outside, tender within — these cauli bites are the undisputed crowd favourite at Café Manana. Perfectly seasoned, impossibly crisp.',
+      img: 'https://images.unsplash.com/photo-1696265498747-efc4c0dd7b98?w=900&q=85&fit=crop',
+      row: 'a'
+    },
+    pizza: {
+      name: 'Pepperoni Pizza',
+      badge: '⭐ Popular',
+      desc: 'Our wood-fired oven gives the crust that signature char and chew. Topped high with premium pepperoni and melted mozzarella — every slice is an event.',
+      img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&q=85&fit=crop',
+      row: 'a'
+    },
+    toast: {
+      name: 'Smash Chicken French Toast',
+      badge: '⭐ Popular',
+      desc: 'Crispy smashed chicken nestled on pillowy, eggy French toast. Sweet, savoury, and utterly indulgent — this is brunch elevated to an art form.',
+      img: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=900&q=85&fit=crop',
+      row: 'a'
+    },
+    tiramisu: {
+      name: 'Classic Tiramisu',
+      badge: 'Signature',
+      desc: 'Our beloved alcohol-free tiramisu — mascarpone clouds layered with espresso-soaked ladyfingers and a generous dusting of cocoa. Every bite is pure elegance.',
+      img: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=900&q=85&fit=crop',
+      row: 'b'
+    },
+    skewers: {
+      name: 'Hot Honey Chicken Skewers',
+      badge: '⭐ Popular',
+      desc: 'Grilled chicken glazed in a fiery-sweet hot honey sauce. Charred, sticky, and impossible to stop at one. Pairs perfectly with our house iced latte.',
+      img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=900&q=85&fit=crop',
+      row: 'b'
+    },
+    gelato: {
+      name: 'Milo Gelato',
+      badge: 'Gelato Bar',
+      desc: 'Creamy, malted chocolate gelato with that unmistakable Milo warmth — deeply nostalgic yet completely elevated. A childhood memory, reimagined.',
+      img: 'https://images.unsplash.com/photo-1727187614013-ff687ab3842b?w=900&q=85&fit=crop',
+      row: 'b'
+    },
+    cappuccino: {
+      name: 'Bone Dry Cappuccino',
+      badge: 'Brews',
+      desc: 'All microfoam, no milk. A double shot of specialty espresso blanketed in the driest, silkiest foam. The cappuccino coffee obsessives dream about.',
+      img: 'https://images.unsplash.com/photo-1664357141809-ceb54cce1b34?w=900&q=85&fit=crop',
+      row: 'c'
+    },
+    pasta: {
+      name: 'Pesto Pasta',
+      badge: 'Pasta',
+      desc: 'Fresh basil pesto, gently tossed with al dente pasta and a silky swirl of cream. Simple in concept, extraordinary in execution — every forkful sings.',
+      img: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=900&q=85&fit=crop',
+      row: 'c'
+    },
+    pannacotta: {
+      name: 'Vanilla Bean Panna Cotta',
+      badge: 'Dessert',
+      desc: 'Barely set, impossibly silky — infused with real vanilla bean and served with a delicate fruit coulis. Understated, unforgettable perfection.',
+      img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900&q=85&fit=crop',
+      row: 'c'
+    }
+  };
+
+  // Single global open state
+  let openKey = null;
+
+  function closeAll() {
+    ['a','b','c'].forEach(row => {
+      const panel = document.getElementById('panel-row-' + row);
+      const content = document.getElementById('panel-content-' + row);
+      panel.classList.remove('open');
+      content.classList.remove('visible');
+    });
+    document.querySelectorAll('.menu-item.open').forEach(el => el.classList.remove('open'));
+    openKey = null;
+  }
+
+  function buildPanelHTML(dish) {
+    return `
+      <img class="menu-photo-img" src="${dish.img}" alt="${dish.name}" loading="eager">
+      <div class="menu-photo-text">
+        <span class="photo-badge">${dish.badge}</span>
+        <h4>${dish.name}</h4>
+        <p>${dish.desc}</p>
+        <button class="menu-photo-close" onclick="closeAll()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Close
+        </button>
+      </div>`;
+  }
+
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const key = item.dataset.item;
+      const dish = dishes[key];
+      if (!dish) return;
+
+      // Same item clicked again → close
+      if (openKey === key) {
+        closeAll();
+        return;
+      }
+
+      // Close everything first
+      closeAll();
+
+      // Open the right panel
+      const panel = document.getElementById('panel-row-' + dish.row);
+      const content = document.getElementById('panel-content-' + dish.row);
+
+      openKey = key;
+      item.classList.add('open');
+      content.innerHTML = buildPanelHTML(dish);
+      panel.classList.add('open');
+
+      setTimeout(() => content.classList.add('visible'), 80);
+      setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350);
+    });
+  });
+</script>
+</body>
+</html>
